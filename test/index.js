@@ -37,6 +37,37 @@ describe('Tag generator', () => {
     });
   });
 
+  describe('lowercase tag paths', () => {
+    const generate = lowercase => {
+      const tag = locals.tags.eq(0);
+      const tags = [tag, {
+        name: 'Foo',
+        path: 'tags/Foo/',
+        posts: locals.posts.filter(post => ['foo', 'bar'].includes(post.slug)),
+        length: 2
+      }];
+      const original = hexo.config.tag_generator;
+      hexo.config.tag_generator = { lowercase, per_page: 2 };
+      try {
+        return generator({ ...locals, tags });
+      } finally {
+        hexo.config.tag_generator = original;
+      }
+    };
+
+    it('merges case variants before sorting and paginating without duplicate posts', () => {
+      const pages = generate(true);
+      pages.map(page => page.path).should.eql(['tags/foo/', 'tags/foo/page/2/']);
+      pages[0].data.next_link.should.eql('tags/foo/page/2/');
+      pages[0].data.posts.map(post => post.slug).should.eql(['boo', 'bar']);
+      pages[1].data.posts.map(post => post.slug).should.eql(['foo', 'baz']);
+    });
+
+    it('keeps case-sensitive routes by default', () => {
+      generate().map(page => page.path).should.eql(['tags/foo/', 'tags/foo/page/2/', 'tags/Foo/']);
+    });
+  });
+
   describe('Disable index page', () => {
     it('pagination enabled', () => {
       hexo.config.tag_generator.per_page = 2;

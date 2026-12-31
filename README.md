@@ -18,10 +18,12 @@ $ npm install hexo-generator-tag --save
 tag_generator:
   per_page: 10
   order_by: -date
+  lowercase: false
 ```
 
 - **per_page**: Posts displayed per page. (0 = disable pagination)
 - **order_by**: Posts order. (Order by date descending by default)
+- **lowercase**: Generate lowercase tag paths for hosts with case-insensitive URLs. Tags sharing a path are combined before sorting and pagination. Posts with both tags appear only once. The first tag name is used for the page title.
 - **enable_index_page**: Generate a `/[config.tag_dir]/index.html` page.
   - Support following template layout: `tag-index`, `tag`, `archive`, `index`
 
